@@ -80,10 +80,17 @@ public class TestJdkTypes
         assertEquals(quote(""), MAPPER.writeValueAsString(Locale.ROOT));
     }
 
-    public void testInetAddress() throws IOException
+    public void testInetAddress() throws Exception
     {
-        assertEquals(quote("127.0.0.1"), MAPPER.writeValueAsString(InetAddress.getByName("127.0.0.1")));
-        assertEquals(quote("ning.com"), MAPPER.writeValueAsString(InetAddress.getByName("ning.com")));
+        // Default shape: textual form (host part of InetAddress.toString())
+        InetAddress input = InetAddress.getByName("127.0.0.1");
+        assertEquals(quote("127.0.0.1"), MAPPER.writeValueAsString(input));
+
+        // Address carrying a host name (constructed WITHOUT a DNS lookup, via
+        // getByAddress()) still serializes the name in the default shape
+        InetAddress named = InetAddress.getByAddress("myhost.example.com",
+                new byte[] { 1, 2, 3, 4 });
+        assertEquals(quote("myhost.example.com"), MAPPER.writeValueAsString(named));
     }
 
     public void testInetSocketAddress() throws IOException
